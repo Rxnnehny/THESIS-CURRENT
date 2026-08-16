@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DS Laundry — Admin</title>
+  <script>
+    // Apply saved theme before first paint to avoid a light/dark flash
+    (function(){ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('ds-theme') || 'light'); } catch(e){} })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="LOGO.jpg" alt="DS" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+    <div class="brand-logo-fallback" style="display:none;width:40px;height:40px;background:var(--gradient);border-radius:10px;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;">DS</div>
+    <div>
+      <div class="brand-name">Danny &amp; Sharon</div>
+      <div class="brand-sub">LAUNDRY MGMT</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">OVERVIEW</div>
+    <a class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+
+    <div class="nav-label">BRANCHES</div>
+    <a id="nav-ubujan"   class="nav-item" data-section="branch-ubujan"   onclick="showSection('branch-ubujan')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Ubujan <span class="nav-branch-dot" style="background:#7C3AED"></span>
+    </a>
+    <a id="nav-taloto"   class="nav-item" data-section="branch-taloto"   onclick="showSection('branch-taloto')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Taloto <span class="nav-branch-dot" style="background:#1D4ED8"></span>
+    </a>
+    <a id="nav-bingag"   class="nav-item" data-section="branch-bingag"   onclick="showSection('branch-bingag')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Bingag <span class="nav-branch-dot" style="background:#D97706"></span>
+    </a>
+    <a id="nav-catarman" class="nav-item" data-section="branch-catarman" onclick="showSection('branch-catarman')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Catarman <span class="nav-branch-dot" style="background:#C0311A"></span>
+    </a>
+
+    <div class="nav-label">ANALYTICS</div>
+    <a class="nav-item" data-section="orders" onclick="showSection('orders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      All Orders
+    </a>
+    <a class="nav-item" data-section="revenue" onclick="showSection('revenue')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      Revenue
+    </a>
+
+    <div class="nav-label">MANAGEMENT</div>
+    <a class="nav-item" data-section="prices" onclick="showSection('prices')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/><path d="M8 12h4"/></svg>
+      Price Management
+    </a>
+    <a class="nav-item" data-section="reports" onclick="showSection('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="8" y1="9" x2="10" y2="9"/></svg>
+      Reports &amp; Print
+    </a>
+
+    <div class="nav-label">SYSTEM</div>
+    <a class="nav-item" data-section="trash" onclick="showSection('trash')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      Trash
+      <span class="nav-badge" id="nav-trash-count" style="display:none">0</span>
+    </a>
+    <a class="nav-item" data-section="settings" onclick="showSection('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="btn-logout-sidebar" onclick="logoutUser()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-date" id="page-date"></div>
+      </div>
+      <span class="topbar-badge">⚡ Super Admin</span>
+    </div>
+    <div class="topbar-right">
+      <div class="last-updated"><span class="live-dot"></span><span id="last-upd">Connecting...</span></div>
+      <button class="btn-refresh" id="refresh-btn" onclick="refreshData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+      <button class="btn-logout" onclick="logoutUser()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value" id="stat-orders"><span class="loading-pulse"></span></div>
+          <div class="stat-sub">All time · all branches</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">👥</div>
+          <div class="stat-label">Customers</div>
+          <div class="stat-value" id="stat-customers"><span class="loading-pulse"></span></div>
+          <div class="stat-sub">Registered across branches</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold">⏳</div>
+          <div class="stat-label">Active Orders</div>
+          <div class="stat-value" id="stat-active"><span class="loading-pulse"></span></div>
+          <div class="stat-sub">In progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">💰</div>
+          <div class="stat-label">Unpaid</div>
+          <div class="stat-value" id="stat-unpaid"><span class="loading-pulse"></span></div>
+          <div class="stat-sub">Unpaid orders</div>
+        </div>
+      </div>
+
+      <!-- Hero revenue -->
+      <div class="hero-revenue-card">
+        <div>
+          <div class="hero-rev-label">Total Revenue Collected</div>
+          <div class="hero-rev-value" id="hero-rev-total">₱0.00</div>
+          <div class="hero-rev-sub">All branches · all time</div>
+        </div>
+        <div class="hero-rev-right">
+          <div class="hero-rev-label">Pending Revenue</div>
+          <div class="hero-rev-value" id="hero-rev-pending">₱0.00</div>
+          <div class="hero-rev-sub">Unpaid orders</div>
+        </div>
+      </div>
+
+      <!-- Branch Performance -->
+      <div class="section-head">
+        <div><div class="section-title">Branch Performance</div><div class="section-sub">Individual stats per branch — live data</div></div>
+      </div>
+      <div class="branches-grid" id="branches-grid">
+        <div class="branch-card"><div class="branch-card-header ubujan"><span class="branch-pill ubujan">📍 Ubujan</span><span class="branch-status-dot"></span></div><div style="padding:20px;text-align:center;color:var(--text-muted)"><span class="spinner"></span> Loading...</div></div>
+        <div class="branch-card"><div class="branch-card-header taloto"><span class="branch-pill taloto">📍 Taloto</span><span class="branch-status-dot"></span></div><div style="padding:20px;text-align:center;color:var(--text-muted)"><span class="spinner"></span> Loading...</div></div>
+        <div class="branch-card"><div class="branch-card-header bingag"><span class="branch-pill bingag">📍 Bingag</span><span class="branch-status-dot"></span></div><div style="padding:20px;text-align:center;color:var(--text-muted)"><span class="spinner"></span> Loading...</div></div>
+        <div class="branch-card"><div class="branch-card-header catarman"><span class="branch-pill catarman">📍 Catarman</span><span class="branch-status-dot"></span></div><div style="padding:20px;text-align:center;color:var(--text-muted)"><span class="spinner"></span> Loading...</div></div>
+      </div>
+
+      <!-- Comparison + Breakdown -->
+      <div class="two-col-grid">
+        <div class="comparison-card">
+          <div class="card-header"><div><div class="card-title">Revenue Comparison</div><div class="card-sub">All branches · collected</div></div></div>
+          <div class="card-body" id="comparison-body"><div style="color:var(--text-muted);text-align:center;padding:20px"><span class="spinner"></span> Loading...</div></div>
+        </div>
+        <div class="breakdown-card">
+          <div class="card-header"><div><div class="card-title">Quick Breakdown</div><div class="card-sub">Key metrics per branch</div></div></div>
+          <div id="breakdown-body"><div style="color:var(--text-muted);text-align:center;padding:20px"><span class="spinner"></span> Loading...</div></div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="recent-card">
+        <div class="recent-header">
+          <div><div class="card-title">Recent Orders</div><div class="card-sub">Latest 20 across all branches</div></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Order ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Amount</th><th>Date</th><th></th></tr></thead>
+            <tbody id="recent-tbody"><tr class="loading-row"><td colspan="8"><span class="spinner"></span> Loading orders...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BRANCH DETAIL ══ -->
+    <div id="section-branch" style="display:none">
+      <div class="stats-grid" id="branch-stats-grid"></div>
+      <div class="recent-card">
+        <div class="recent-header">
+          <div><div class="card-title" id="branch-detail-title">Branch Orders</div><div class="card-sub" id="branch-detail-sub"></div></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Payment</th><th>Amount</th><th>Date In</th><th>📅 Out Date</th><th></th></tr></thead>
+            <tbody id="branch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ALL ORDERS ══ -->
+    <div id="section-orders" style="display:none">
+      <div class="recent-card">
+        <div class="recent-header">
+          <div><div class="card-title">All Orders</div><div class="card-sub">Every order across all branches</div></div>
+          <div style="display:flex;gap:8px">
+            <select class="form-control" id="filter-branch" onchange="filterOrders()" style="width:140px">
+              <option value="">All Branches</option>
+              <option value="ubujan">Ubujan</option>
+              <option value="taloto">Taloto</option>
+              <option value="bingag">Bingag</option>
+              <option value="catarman">Catarman</option>
+            </select>
+            <select class="form-control" id="filter-status" onchange="filterOrders()" style="width:140px">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="washing">Washing</option>
+              <option value="ready">Ready</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Order ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Payment</th><th>Amount</th><th>Date In</th><th>📅 Out Date</th><th></th></tr></thead>
+            <tbody id="all-orders-tbody"><tr class="loading-row"><td colspan="8"><span class="spinner"></span> Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REVENUE ══ -->
+    <div id="section-revenue" style="display:none">
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-icon green">💵</div><div class="stat-label">Total Collected</div><div class="stat-value" id="rev-total-collected">₱0</div><div class="stat-sub">All branches</div></div>
+        <div class="stat-card"><div class="stat-icon gold">⏳</div><div class="stat-label">Pending</div><div class="stat-value" id="rev-total-pending">₱0</div><div class="stat-sub">Unpaid</div></div>
+        <div class="stat-card"><div class="stat-icon blue">📊</div><div class="stat-label">Today's Revenue</div><div class="stat-value" id="rev-today">₱0</div><div class="stat-sub">All branches today</div></div>
+        <div class="stat-card"><div class="stat-icon purple">📈</div><div class="stat-label">Avg per Order</div><div class="stat-value" id="rev-avg">₱0</div><div class="stat-sub">Average order value</div></div>
+      </div>
+      <div class="comparison-card">
+        <div class="card-header"><div class="card-title">Revenue by Branch</div></div>
+        <div class="card-body" id="revenue-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- ══ PRICE MANAGEMENT ══ -->
+    <div id="section-prices" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:var(--text)">Price Management</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">Manage services and pricing for each branch</div>
+        </div>
+        <button class="btn-primary" onclick="openAddServiceModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add New Service
+        </button>
+      </div>
+
+      <!-- Per-branch service tables -->
+      <div id="prices-content">
+        <div style="text-align:center;padding:40px;color:var(--text-muted)"><span class="spinner"></span> Loading services...</div>
+      </div>
+
+      <!-- Price Change History -->
+      <div class="price-card" style="margin-top:24px">
+        <div class="price-header">
+          <div><div class="card-title">Price Change History</div><div class="card-sub">All price updates across branches</div></div>
+          <select class="form-control" id="history-branch-filter" onchange="loadPriceHistory()" style="width:150px">
+            <option value="">All Branches</option>
+            <option value="ubujan">Ubujan</option>
+            <option value="taloto">Taloto</option>
+            <option value="bingag">Bingag</option>
+            <option value="catarman">Catarman</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Service</th><th>Old Price</th><th>New Price</th><th>Change</th><th>Changed By</th><th>Date</th></tr></thead>
+            <tbody id="history-tbody"><tr class="loading-row"><td colspan="7"><span class="spinner"></span> Loading history...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REPORTS ══ -->
+    <div id="section-reports" style="display:none">
+      <!-- Print-only header -->
+      <div class="print-only" id="print-header-block">
+        <div class="print-header">
+          <h1>DS Laundry Management — Report</h1>
+          <p id="print-date-label"></p>
+        </div>
+      </div>
+
+      <div class="no-print" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:var(--text)">Reports &amp; Print</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">Generate printable summaries for all branches</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select class="form-control no-print" id="report-range" style="width:150px">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+          </select>
+          <button class="btn-primary no-print" onclick="printReport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="stats-grid" id="report-stats">
+        <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-label">Total Orders</div><div class="stat-value" id="rpt-orders">—</div><div class="stat-sub">All branches</div></div>
+        <div class="stat-card"><div class="stat-icon green">💵</div><div class="stat-label">Revenue Collected</div><div class="stat-value" id="rpt-collected">—</div><div class="stat-sub">Paid orders</div></div>
+        <div class="stat-card"><div class="stat-icon gold">⏳</div><div class="stat-label">Pending Revenue</div><div class="stat-value" id="rpt-pending">—</div><div class="stat-sub">Unpaid orders</div></div>
+        <div class="stat-card"><div class="stat-icon purple">👥</div><div class="stat-label">Total Customers</div><div class="stat-value" id="rpt-customers">—</div><div class="stat-sub">Registered</div></div>
+      </div>
+
+      <!-- Branch revenue breakdown -->
+      <div class="recent-card" style="margin-top:20px">
+        <div class="recent-header"><div class="card-title">Revenue by Branch</div></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Total Orders</th><th>Active</th><th>Ready</th><th>Completed</th><th>Revenue Collected</th><th>Pending</th></tr></thead>
+            <tbody id="report-branch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent orders for report -->
+      <div class="recent-card" style="margin-top:20px">
+        <div class="recent-header"><div class="card-title">Orders Detail</div></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Order ID</th><th>Customer</th><th>Service</th><th>Status</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody id="report-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unpaid orders — ledger-style daily list, all branches -->
+      <div class="recent-card" style="margin-top:20px;break-inside:avoid">
+        <div class="recent-header">
+          <div class="card-title" style="color:#D97706">Unpaid Orders</div>
+          <div id="rpt-unpaid-total" style="font-size:16px;font-weight:900;color:#D97706"></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Order ID</th><th>Customer</th><th>Service</th><th>Date</th><th style="text-align:right">Amount</th></tr></thead>
+            <tbody id="report-unpaid-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRASH / RECYCLE BIN (all branches) ══ -->
+    <div id="section-trash" style="display:none">
+      <div class="no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:var(--text)">Trash</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">Deleted orders &amp; services from every branch are kept here and can be restored anytime.</div>
+        </div>
+        <button class="btn-secondary" onclick="emptyAllTrashPrompt()" style="color:#C0311A;border-color:#C0311A">
+          Empty All Trash
+        </button>
+      </div>
+      <div class="recent-card" style="margin:0">
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>Type</th><th>Item</th><th>Deleted</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="trash-tbody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🗑️</div><h3>Trash is empty</h3></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div id="section-settings" style="display:none">
+      <div class="no-print" style="margin-bottom:18px">
+        <div style="font-size:18px;font-weight:800;color:var(--text)">Settings</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">Preferences for this device. Applies to the admin panel and branch dashboards.</div>
+      </div>
+
+      <div class="comparison-card no-print" style="max-width:640px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎨 Appearance</div>
+            <div class="card-sub">Choose how the dashboard looks on this device</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="theme-toggle-row">
+            <div class="theme-option theme-option-light" id="theme-opt-light" onclick="setTheme('light')">
+              <span class="theme-option-check">✓</span>
+              <div class="theme-option-icon">☀️</div>
+              <div class="theme-option-label">Light Mode</div>
+              <div class="theme-option-sub">Bright background, dark text</div>
+            </div>
+            <div class="theme-option theme-option-dark" id="theme-opt-dark" onclick="setTheme('dark')">
+              <span class="theme-option-check">✓</span>
+              <div class="theme-option-icon">🌙</div>
+              <div class="theme-option-label">Dark Mode</div>
+              <div class="theme-option-sub">Dark background, easier at night</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:14px">Your choice is saved to this browser and stays applied next time you sign in here.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ADD SERVICE MODAL -->
+<div class="modal-overlay" id="add-service-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Service</div>
+      <button class="modal-close" onclick="closeAddServiceModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Branch</label>
+        <select class="form-control" id="new-svc-branch">
+          <option value="ubujan">Ubujan</option>
+          <option value="taloto">Taloto</option>
+          <option value="bingag">Bingag</option>
+          <option value="catarman">Catarman</option>
+          <option value="all">All Branches</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service Name</label>
+        <input type="text" class="form-control" id="new-svc-name" placeholder="e.g. Drop-Off, Wash, Fold"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price (₱)</label>
+        <input type="number" class="form-control" id="new-svc-price" placeholder="e.g. 210" min="0" step="1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <input type="text" class="form-control" id="new-svc-duration" placeholder="e.g. 1 day, Same day"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeAddServiceModal()">Cancel</button>
+      <button class="btn-primary" onclick="addNewService()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Service
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PRICE MODAL -->
+<div class="modal-overlay" id="edit-price-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Service Price</div>
+      <button class="modal-close" onclick="closeEditPriceModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="edit-svc-info" style="background:var(--hover);border-radius:var(--r-md);padding:12px;margin-bottom:16px;font-size:13px;color:var(--text-muted)"></div>
+      <div class="form-group">
+        <label class="form-label">New Price (₱)</label>
+        <input type="number" class="form-control" id="edit-svc-price" min="0" step="1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration (optional)</label>
+        <input type="text" class="form-control" id="edit-svc-duration"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeEditPriceModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEditedPrice()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── GLOBALS ──
+let branchData = {};
+let allOrdersData = [];
+let currentBranchSection = null;
+let currentUser = null;
+let editServiceContext = null;
+let priceListeners = {};
+
+// ── AUTH ──
+firebase.auth().onAuthStateChanged(async user => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  currentUser = user;
+  setDate();
+  // Migrate all branches to sequential 4-digit order IDs (runs once per branch)
+  for (const b of DS_BRANCHES) await migrateOrderIds(b.id);
+  await loadDashboard();
+  loadPriceManagement();
+  loadPriceHistory();
+  loadReportData();
+});
+
+// ── ONE-TIME MIGRATION: renumber all existing orders 0001, 0002… per branch ──
+async function migrateOrderIds(branchId) {
+  try {
+    const branchDoc = await db.collection('branches').doc(branchId).get();
+    if (branchDoc.data()?.orderIdMigrated) return;
+    const snap = await branchCol(branchId, 'orders').orderBy('createdAt', 'asc').get();
+    if (snap.empty) {
+      await db.collection('branches').doc(branchId).set({ orderIdMigrated: true }, { merge: true });
+      return;
+    }
+    const docs = snap.docs;
+    let counter = 1;
+    for (let i = 0; i < docs.length; i += 499) {
+      const batch = db.batch();
+      docs.slice(i, i + 499).forEach(d => {
+        batch.update(d.ref, { orderId: String(counter++).padStart(4, '0') });
+      });
+      if (i + 499 >= docs.length) {
+        batch.set(db.collection('branches').doc(branchId), { orderIdMigrated: true }, { merge: true });
+      }
+      await batch.commit();
+    }
+    console.log(`[DS] Migrated ${docs.length} orders for ${branchId}`);
+  } catch(e) { console.error('Migration error:', branchId, e); }
+}
+
+// ── DELETE ORDER (admin) ──
+async function deleteAdminOrder(branchId, docId, orderId) {
+  if (!confirm(`Delete order #${orderId} from ${branchId}? It will be moved to Trash and can be restored later.`)) return;
+  const ok = await adminSoftDelete(branchId, 'orders', docId, `Order #${orderId}`);
+  if (!ok) return;
+  try {
+    // Remove from local caches
+    if (branchData[branchId]) {
+      branchData[branchId].orders = branchData[branchId].orders.filter(o => o.id !== docId);
+      const removed = branchData[branchId].orders.length;
+      // Recalculate branch totals
+      const orders = branchData[branchId].orders;
+      branchData[branchId].active    = orders.filter(o=>['pending','washing'].includes(o.status)).length;
+      branchData[branchId].ready     = orders.filter(o=>o.status==='ready').length;
+      branchData[branchId].done      = orders.filter(o=>o.status==='done').length;
+      branchData[branchId].collected = orders.filter(o=>o.isPaid).reduce((s,o)=>s+(o.amount||0),0);
+      branchData[branchId].pending   = orders.filter(o=>!o.isPaid).reduce((s,o)=>s+(o.amount||0),0);
+    }
+    allOrdersData = allOrdersData.filter(o => o.id !== docId);
+    // Re-render whatever is currently visible
+    renderBranchCards();
+    renderRecentOrders();
+    if (currentBranchSection === branchId) loadBranchDetail(branchId);
+    filterOrders();
+    loadReportData();
+    showToast(`Order #${orderId} moved to Trash`, 'info');
+  } catch(e) { console.error(e); showToast('Error deleting order', 'error'); }
+}
+
+async function updateAdminOutDate(branchId, docId, dateVal) {
+  try {
+    await branchCol(branchId, 'orders').doc(docId).update({ outDate: dateVal });
+    // Sync to local cache
+    const bd = branchData[branchId];
+    if (bd) { const o = (bd.orders||[]).find(x=>x.id===docId); if(o) o.outDate = dateVal; }
+    const ao = allOrdersData.find(x=>x.id===docId); if(ao) ao.outDate = dateVal;
+    showToast(dateVal ? `Out date set: ${dateVal}` : 'Out date cleared', 'success');
+  } catch(e) { console.error(e); showToast('Error saving out date','error'); }
+}
+
+function setDate() {
+  const now = new Date();
+  document.getElementById('page-date').textContent = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('last-upd').textContent = 'Updated ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+function logoutUser() {
+  firebase.auth().signOut().then(() => window.location.href = 'login.html');
+}
+
+// ── NAV ──
+function showSection(name) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-section="${name}"]`)?.classList.add('active');
+
+  // Hide all sections
+  document.getElementById('section-dashboard').style.display = 'none';
+  document.getElementById('section-branch').style.display = 'none';
+  document.getElementById('section-orders').style.display = 'none';
+  document.getElementById('section-revenue').style.display = 'none';
+  document.getElementById('section-prices').style.display = 'none';
+  document.getElementById('section-reports').style.display = 'none';
+  document.getElementById('section-trash').style.display = 'none';
+  document.getElementById('section-settings').style.display = 'none';
+
+  const titles = {
+    'dashboard':'Dashboard', 'orders':'All Orders', 'revenue':'Revenue Analytics',
+    'prices':'Price Management', 'reports':'Reports & Print', 'trash':'Trash', 'settings':'Settings',
+    'branch-ubujan':'Ubujan Branch', 'branch-taloto':'Taloto Branch',
+    'branch-bingag':'Bingag Branch', 'branch-catarman':'Catarman Branch'
+  };
+  document.getElementById('page-title').textContent = titles[name] || 'Dashboard';
+
+  if (name === 'dashboard') {
+    document.getElementById('section-dashboard').style.display = '';
+  } else if (name.startsWith('branch-')) {
+    const bId = name.replace('branch-','');
+    currentBranchSection = bId;
+    document.getElementById('section-branch').style.display = '';
+    loadBranchDetail(bId);
+  } else if (name === 'orders') {
+    document.getElementById('section-orders').style.display = '';
+    loadAllOrders();
+  } else if (name === 'revenue') {
+    document.getElementById('section-revenue').style.display = '';
+    loadRevenueSection();
+  } else if (name === 'prices') {
+    document.getElementById('section-prices').style.display = '';
+  } else if (name === 'reports') {
+    document.getElementById('section-reports').style.display = '';
+    loadReportData();
+  } else if (name === 'trash') {
+    document.getElementById('section-trash').style.display = '';
+    loadAllTrash();
+  } else if (name === 'settings') {
+    document.getElementById('section-settings').style.display = '';
+    syncThemeUI();
+  }
+  closeMobileSidebar();
+}
+
+// ── MOBILE ──
+function toggleMobileSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebar-overlay').classList.toggle('show');
+  document.getElementById('hamburger').classList.toggle('open');
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+// ── THEME (Settings → Appearance) ──
+// Saved to localStorage so it's remembered on this device/browser,
+// and shared across admin.html + index.html since they're same-origin.
+function setTheme(theme) {
+  theme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('ds-theme', theme); } catch(e) {}
+  syncThemeUI();
+}
+function syncThemeUI() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  document.getElementById('theme-opt-light')?.classList.toggle('active', current==='light');
+  document.getElementById('theme-opt-dark')?.classList.toggle('active', current==='dark');
+}
+
+// ── HELPERS ──
+function peso(n) { return '₱' + Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(ts) { if (!ts) return '—'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function fmtDateTime(ts) { if (!ts) return '—'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
+function statusBadge(s) { const m = {'pending':'badge-pending','washing':'badge-washing','ready':'badge-ready','done':'badge-done'}; return `<span class="badge ${m[s]||'badge-done'}">${s||'—'}</span>`; }
+
+// ─────────────────────────────────────────
+//  SOFT DELETE / TRASH (RECYCLE BIN) — admin
+//  Deleting an order or service never destroys
+//  the record — it is moved to that branch's
+//  "trash" collection and can be restored from
+//  the Trash page.
+// ─────────────────────────────────────────
+async function adminSoftDelete(branchId, collectionName, docId, label) {
+  try {
+    const ref = branchCol(branchId, collectionName).doc(docId);
+    const snap = await ref.get();
+    if (!snap.exists) { showToast('Item not found', 'error'); return false; }
+    const data = snap.data();
+    await branchCol(branchId, 'trash').doc(`${collectionName}_${docId}`).set({
+      originalCollection: collectionName,
+      originalId: docId,
+      data: data,
+      label: label,
+      deletedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await ref.delete();
+    return true;
+  } catch(e) { console.error('adminSoftDelete:', e); showToast('Error deleting item', 'error'); return false; }
+}
+
+let allTrashData = [];
+async function loadAllTrash() {
+  try {
+    const snaps = await Promise.all(DS_BRANCHES.map(b => branchCol(b.id, 'trash').orderBy('deletedAt','desc').get()));
+    allTrashData = [];
+    snaps.forEach((snap, i) => {
+      snap.docs.forEach(d => allTrashData.push({ id: d.id, _branch: DS_BRANCHES[i], ...d.data() }));
+    });
+    allTrashData.sort((a,b)=>(b.deletedAt?.toDate?.()?.getTime()||0)-(a.deletedAt?.toDate?.()?.getTime()||0));
+    const badge = document.getElementById('nav-trash-count');
+    if (badge) { badge.style.display = allTrashData.length ? '' : 'none'; badge.textContent = allTrashData.length; }
+    renderAdminTrash();
+  } catch(e) { console.error('loadAllTrash:', e); showToast('Error loading trash', 'error'); }
+}
+
+function renderAdminTrash() {
+  const tbody = document.getElementById('trash-tbody');
+  if (!tbody) return;
+  if (!allTrashData.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🗑️</div><h3>Trash is empty</h3></div></td></tr>';
+    return;
+  }
+  const typeLabels = {orders:'Order', employees:'Employee', services:'Service', expenses:'Expense', customers:'Customer'};
+  tbody.innerHTML = allTrashData.map(t => `<tr>
+    <td><span class="branch-pill ${t._branch.id}" style="padding:2px 8px;font-size:10px">${t._branch.name}</span></td>
+    <td><span class="badge" style="background:#EFF6FF;color:#1B6FD8">${escHtml(typeLabels[t.originalCollection]||t.originalCollection||'Item')}</span></td>
+    <td style="font-weight:600">${escHtml(t.label||'—')}</td>
+    <td style="font-size:12px;color:var(--text-muted)">${fmtDateTime(t.deletedAt)}</td>
+    <td style="text-align:right"><div style="display:flex;gap:6px;justify-content:flex-end">
+      <button class="btn-secondary" style="padding:5px 12px;font-size:11.5px" onclick="restoreAdminTrashItem('${t._branch.id}','${t.id}')">↩ Restore</button>
+      <button class="btn-danger" style="padding:5px 12px;font-size:11.5px" onclick="permanentlyDeleteAdminTrashItem('${t._branch.id}','${t.id}','${escHtml(t.label||'this item')}')">Delete Forever</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function restoreAdminTrashItem(branchId, trashId) {
+  try {
+    const tRef = branchCol(branchId, 'trash').doc(trashId);
+    const tSnap = await tRef.get();
+    if (!tSnap.exists) { showToast('Trash item not found', 'error'); return; }
+    const t = tSnap.data();
+    await branchCol(branchId, t.originalCollection).doc(t.originalId).set(t.data);
+    await tRef.delete();
+    showToast(`${t.label||'Item'} restored`, 'success');
+    loadAllTrash();
+    refreshData();
+  } catch(e) { console.error('restoreAdminTrashItem:', e); showToast('Error restoring item', 'error'); }
+}
+
+async function permanentlyDeleteAdminTrashItem(branchId, trashId, label) {
+  if (!confirm(`Permanently delete "${label}"? This cannot be undone.`)) return;
+  try {
+    await branchCol(branchId, 'trash').doc(trashId).delete();
+    showToast(`${label} permanently deleted`, 'info');
+    loadAllTrash();
+  } catch(e) { console.error(e); showToast('Error deleting item', 'error'); }
+}
+
+async function emptyAllTrashPrompt() {
+  if (!allTrashData.length) { showToast('Trash is already empty', 'info'); return; }
+  if (!confirm(`Permanently delete all ${allTrashData.length} item(s) in Trash across every branch? This cannot be undone.`)) return;
+  try {
+    const byBranch = {};
+    allTrashData.forEach(t => { (byBranch[t._branch.id] = byBranch[t._branch.id]||[]).push(t.id); });
+    for (const bId of Object.keys(byBranch)) {
+      const batch = db.batch();
+      byBranch[bId].forEach(id => batch.delete(branchCol(bId, 'trash').doc(id)));
+      await batch.commit();
+    }
+    showToast('Trash emptied', 'info');
+    loadAllTrash();
+  } catch(e) { console.error(e); showToast('Error emptying trash', 'error'); }
+}
+function payBadge(paid) { return paid ? '<span class="badge badge-paid">Paid</span>' : '<span class="badge badge-unpaid">Unpaid</span>'; }
+function avatarHtml(name, size=30) { const c=['#1B6FD8','#7C3AED','#D97706','#C0311A','#16A34A','#0891B2']; const idx=name.charCodeAt(0)%c.length; return `<div class="avatar-square" style="width:${size}px;height:${size}px;background:${c[idx]};flex-shrink:0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:${size*.4}px;color:#fff;font-weight:800">${name.charAt(0).toUpperCase()}</div>`; }
+
+// ── DASHBOARD LOAD ──
+async function loadDashboard() {
+  try {
+    let totalOrders = 0, totalCustomers = 0, totalActive = 0, totalUnpaid = 0;
+    let totalCollected = 0, totalPending = 0;
+    allOrdersData = [];
+
+    for (const branch of DS_BRANCHES) {
+      const [ordSnap, custSnap] = await Promise.all([
+        branchCol(branch.id,'orders').get(),
+        branchCol(branch.id,'customers').get()
+      ]);
+      const orders = ordSnap.docs.map(d=>({id:d.id,...d.data(),_branch:branch}));
+      const customers = custSnap.docs.map(d=>({id:d.id,...d.data()}));
+      allOrdersData = allOrdersData.concat(orders);
+
+      const active  = orders.filter(o=>['pending','washing'].includes(o.status)).length;
+      const ready   = orders.filter(o=>o.status==='ready').length;
+      const done    = orders.filter(o=>o.status==='done').length;
+      const unpaid  = orders.filter(o=>!o.isPaid).length;
+      const collected = orders.filter(o=>o.isPaid).reduce((s,o)=>s+(o.amount||0),0);
+      const pending   = orders.filter(o=>!o.isPaid).reduce((s,o)=>s+(o.amount||0),0);
+
+      branchData[branch.id] = { orders, customers, active, ready, done, unpaid, collected, pending };
+      totalOrders    += orders.length;
+      totalCustomers += customers.length;
+      totalActive    += active;
+      totalUnpaid    += unpaid;
+      totalCollected += collected;
+      totalPending   += pending;
+    }
+
+    document.getElementById('stat-orders').textContent    = totalOrders;
+    document.getElementById('stat-customers').textContent = totalCustomers;
+    document.getElementById('stat-active').textContent    = totalActive;
+    document.getElementById('stat-unpaid').textContent    = totalUnpaid;
+    document.getElementById('hero-rev-total').textContent   = peso(totalCollected);
+    document.getElementById('hero-rev-pending').textContent = peso(totalPending);
+
+    renderBranchCards();
+    renderComparison(totalCollected);
+    renderBreakdown();
+    renderRecentOrders();
+    setDate();
+  } catch(e) { console.error(e); showToast('Error loading dashboard', 'error'); }
+}
+
+function renderBranchCards() {
+  const grid = document.getElementById('branches-grid');
+  grid.innerHTML = DS_BRANCHES.map(b => {
+    const d = branchData[b.id] || {};
+    const orders = d.orders||[];
+    return `<div class="branch-card">
+      <div class="branch-card-header ${b.id}">
+        <span class="branch-pill ${b.id}">📍 ${b.name}</span>
+        <div style="display:flex;align-items:center;gap:6px"><span class="branch-status-dot"></span><span style="font-size:11px;color:var(--text-muted);font-weight:600">Live</span></div>
+      </div>
+      <div class="branch-stats">
+        <div class="branch-stat"><div class="branch-stat-label">Total Orders</div><div class="branch-stat-value">${orders.length}</div><div class="branch-stat-sub">All time</div></div>
+        <div class="branch-stat"><div class="branch-stat-label">Active</div><div class="branch-stat-value" style="color:#D97706">${d.active||0}</div><div class="branch-stat-sub">In progress</div></div>
+        <div class="branch-stat"><div class="branch-stat-label">Customers</div><div class="branch-stat-value">${(d.customers||[]).length}</div><div class="branch-stat-sub">Registered</div></div>
+        <div class="branch-stat"><div class="branch-stat-label">Ready Pickup</div><div class="branch-stat-value" style="color:#16A34A">${d.ready||0}</div><div class="branch-stat-sub">${(d.ready||0)>0?'⚠️ Notify now':'All clear'}</div></div>
+      </div>
+      <div class="branch-card-footer">
+        <div><div class="branch-revenue-label">Revenue Collected</div><div class="branch-revenue ${b.id}">${peso(d.collected||0)}</div></div>
+        <div style="text-align:right"><div class="branch-revenue-label">Pending</div><div style="font-family:'Fira Code',monospace;font-size:14px;font-weight:700;color:#D97706">${peso(d.pending||0)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderComparison(totalCollected) {
+  const body = document.getElementById('comparison-body');
+  body.innerHTML = DS_BRANCHES.map(b => {
+    const d = branchData[b.id] || {};
+    const amt = d.collected||0;
+    const pct = totalCollected > 0 ? Math.round((amt/totalCollected)*100) : 0;
+    return `<div class="comp-row">
+      <div class="comp-label"><span class="comp-dot" style="background:${b.color}"></span>${b.name}</div>
+      <div class="comp-track"><div class="comp-fill ${b.id}" style="width:${pct}%"></div></div>
+      <div><div class="comp-amount ${b.id}">${peso(amt)}</div><div class="comp-pct">${pct}%</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderBreakdown() {
+  const body = document.getElementById('breakdown-body');
+  body.innerHTML = DS_BRANCHES.map(b => {
+    const d = branchData[b.id]||{};
+    return `<div style="padding:14px 0 0;border-bottom:1px solid var(--border);margin:0 20px">
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:${b.color};margin-bottom:4px">${b.name}</div>
+    </div>
+    <div class="bk-row"><span class="bk-label">Total Orders</span><span class="bk-val">${(d.orders||[]).length}</span></div>
+    <div class="bk-row"><span class="bk-label">Active</span><span class="bk-val" style="color:#D97706">${d.active||0}</span></div>
+    <div class="bk-row"><span class="bk-label">Revenue</span><span class="bk-val" style="color:#16A34A">${peso(d.collected||0)}</span></div>`;
+  }).join('');
+}
+
+function renderRecentOrders() {
+  const tbody = document.getElementById('recent-tbody');
+  const recent = [...allOrdersData].sort((a,b)=>{ const ta = a.createdAt?.toDate?.()?.getTime()||0; const tb = b.createdAt?.toDate?.()?.getTime()||0; return tb-ta; }).slice(0,20);
+  if (!recent.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><h3>No orders yet</h3></div></td></tr>`; return; }
+  tbody.innerHTML = recent.map(o => {
+    const b = o._branch;
+    const cust = (branchData[b.id]?.customers||[]).find(c=>c.id===o.customerId);
+    const name = cust?.name || o.customerName || '—';
+    return `<tr>
+      <td><span class="branch-pill ${b.id}" style="padding:3px 9px;font-size:10.5px">${b.name}</span></td>
+      <td><span class="order-id">${escHtml(o.orderId||'—')}</span></td>
+      <td><div class="customer-cell">${avatarHtml(name,26)}<span class="customer-name">${escHtml(name)}</span></div></td>
+      <td style="color:var(--text-muted);font-size:12.5px">${escHtml(o.service||'—')}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td><span class="amount">${peso(o.amount)}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">${fmtDate(o.createdAt)}</td>
+      <td><button style="padding:4px 10px;font-size:11px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;border-radius:6px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700" onclick="deleteAdminOrder('${b.id}','${o.id}','${escHtml(o.orderId||o.id)}')">🗑 Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── BRANCH DETAIL ──
+function loadBranchDetail(bId) {
+  const b = DS_BRANCHES.find(x=>x.id===bId);
+  if (!b) return;
+  document.getElementById('branch-detail-title').textContent = b.name + ' — Orders';
+  const d = branchData[bId]||{};
+  const orders = d.orders||[];
+  document.getElementById('branch-detail-sub').textContent = `${orders.length} total orders`;
+
+  document.getElementById('branch-stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-label">Total Orders</div><div class="stat-value">${orders.length}</div></div>
+    <div class="stat-card"><div class="stat-icon gold">⏳</div><div class="stat-label">Active</div><div class="stat-value" style="color:#D97706">${d.active||0}</div></div>
+    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-label">Ready Pickup</div><div class="stat-value" style="color:#16A34A">${d.ready||0}</div></div>
+    <div class="stat-card"><div class="stat-icon blue">💵</div><div class="stat-label">Revenue</div><div class="stat-value">${peso(d.collected||0)}</div></div>
+  `;
+
+  const tbody = document.getElementById('branch-tbody');
+  if (!orders.length) { tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📋</div><h3>No orders</h3></div></td></tr>`; return; }
+  tbody.innerHTML = [...orders].sort((a,b)=>(b.createdAt?.toDate?.()?.getTime()||0)-(a.createdAt?.toDate?.()?.getTime()||0)).map(o=>{
+    const cust=(d.customers||[]).find(c=>c.id===o.customerId);
+    const name=cust?.name||o.customerName||'—';
+    return `<tr>
+      <td><span class="order-id">${escHtml(o.orderId||'—')}</span></td>
+      <td><div class="customer-cell">${avatarHtml(name,26)}<span class="customer-name">${escHtml(name)}</span></div></td>
+      <td style="font-size:12.5px;color:var(--text-muted)">${escHtml(o.service||'—')}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td>${payBadge(o.isPaid)}</td>
+      <td><span class="amount">${peso(o.amount)}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">${fmtDate(o.createdAt)}</td>
+      <td>
+        <input type="date" value="${o.outDate||''}"
+          title="Out Date — click to edit"
+          style="font-size:11.5px;border:1.5px solid var(--border);border-radius:7px;padding:4px 7px;font-family:'Outfit',sans-serif;color:var(--text);background:${o.outDate?'#F0FDF4':'#FFF7ED'};cursor:pointer;width:126px;outline:none"
+          onchange="updateAdminOutDate('${bId}','${o.id}',this.value)"
+        />
+      </td>
+      <td><button style="padding:4px 10px;font-size:11px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;border-radius:6px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700" onclick="deleteAdminOrder('${bId}','${o.id}','${escHtml(o.orderId||o.id)}')">🗑 Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── ALL ORDERS ──
+function loadAllOrders() {
+  filterOrders();
+}
+function filterOrders() {
+  const bFilter = document.getElementById('filter-branch').value;
+  const sFilter = document.getElementById('filter-status').value;
+  let data = [...allOrdersData];
+  if (bFilter) data = data.filter(o=>o._branch.id===bFilter);
+  if (sFilter) data = data.filter(o=>o.status===sFilter);
+  data.sort((a,b)=>(b.createdAt?.toDate?.()?.getTime()||0)-(a.createdAt?.toDate?.()?.getTime()||0));
+  const tbody = document.getElementById('all-orders-tbody');
+  if (!data.length) { tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🔍</div><h3>No orders found</h3></div></td></tr>`; return; }
+  tbody.innerHTML = data.map(o=>{
+    const cust=(branchData[o._branch.id]?.customers||[]).find(c=>c.id===o.customerId);
+    const name=cust?.name||o.customerName||'—';
+    return `<tr>
+      <td><span class="branch-pill ${o._branch.id}" style="padding:3px 9px;font-size:10.5px">${o._branch.name}</span></td>
+      <td><span class="order-id">${escHtml(o.orderId||'—')}</span></td>
+      <td><div class="customer-cell">${avatarHtml(name,25)}<span class="customer-name">${escHtml(name)}</span></div></td>
+      <td style="font-size:12.5px">${escHtml(o.service||'—')}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td>${payBadge(o.isPaid)}</td>
+      <td><span class="amount">${peso(o.amount)}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">${fmtDate(o.createdAt)}</td>
+      <td>
+        <input type="date" value="${o.outDate||''}"
+          title="Out Date — click to edit"
+          style="font-size:11.5px;border:1.5px solid var(--border);border-radius:7px;padding:4px 7px;font-family:'Outfit',sans-serif;color:var(--text);background:${o.outDate?'#F0FDF4':'#FFF7ED'};cursor:pointer;width:126px;outline:none"
+          onchange="updateAdminOutDate('${o._branch.id}','${o.id}',this.value)"
+        />
+      </td>
+      <td><button style="padding:4px 10px;font-size:11px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;border-radius:6px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700" onclick="deleteAdminOrder('${o._branch.id}','${o.id}','${escHtml(o.orderId||o.id)}')">🗑 Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── REVENUE ──
+function loadRevenueSection() {
+  let tc=0,tp=0,today=0; const now=new Date(); const todayStr=now.toDateString();
+  allOrdersData.forEach(o=>{
+    const a=o.amount||0;
+    if(o.isPaid) tc+=a; else tp+=a;
+    if(o.createdAt?.toDate?.()?.toDateString()===todayStr) today+=a;
+  });
+  const avg = allOrdersData.length?tc/allOrdersData.length:0;
+  document.getElementById('rev-total-collected').textContent=peso(tc);
+  document.getElementById('rev-total-pending').textContent=peso(tp);
+  document.getElementById('rev-today').textContent=peso(today);
+  document.getElementById('rev-avg').textContent=peso(avg);
+
+  document.getElementById('revenue-breakdown').innerHTML = DS_BRANCHES.map(b=>{
+    const d=branchData[b.id]||{};
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="branch-pill ${b.id}" style="padding:4px 12px;font-size:11px">${b.name}</span>
+      </div>
+      <div style="display:flex;gap:40px">
+        <div style="text-align:right"><div style="font-size:10.5px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Collected</div><div style="font-size:16px;font-weight:800;color:#16A34A">${peso(d.collected||0)}</div></div>
+        <div style="text-align:right"><div style="font-size:10.5px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Pending</div><div style="font-size:16px;font-weight:800;color:#D97706">${peso(d.pending||0)}</div></div>
+        <div style="text-align:right"><div style="font-size:10.5px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Orders</div><div style="font-size:16px;font-weight:800;color:var(--text)">${(d.orders||[]).length}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PRICE MANAGEMENT ──
+function loadPriceManagement() {
+  const container = document.getElementById('prices-content');
+  let html = '';
+  DS_BRANCHES.forEach(b => {
+    html += `<div class="price-card" style="margin-bottom:20px">
+      <div class="price-header">
+        <div><span class="branch-pill ${b.id}" style="padding:5px 14px;font-size:12px">📍 ${b.name}</span></div>
+        <button class="btn-primary" style="font-size:12px;padding:6px 14px" onclick="openAddServiceModal('${b.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Service
+        </button>
+      </div>
+      <div id="price-table-${b.id}"><div style="padding:20px;text-align:center;color:var(--text-muted)"><span class="spinner"></span> Loading...</div></div>
+    </div>`;
+  });
+  container.innerHTML = html;
+
+  // Load real-time listeners for each branch
+  DS_BRANCHES.forEach(b => loadBranchPrices(b));
+}
+
+function loadBranchPrices(branch) {
+  if (priceListeners[branch.id]) priceListeners[branch.id]();
+  const unsub = branchCol(branch.id,'services').orderBy('order','asc').onSnapshot(snap => {
+    const services = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderPriceTable(branch, services);
+  }, err => console.error(err));
+  priceListeners[branch.id] = unsub;
+}
+
+function renderPriceTable(branch, services) {
+  const el = document.getElementById(`price-table-${branch.id}`);
+  if (!el) return;
+  if (!services.length) { el.innerHTML=`<div class="empty-state" style="padding:24px"><div class="empty-icon">💰</div><h3>No services yet</h3></div>`; return; }
+  el.innerHTML = `<div style="overflow-x:auto"><table class="data-table">
+    <thead><tr><th>Service Name</th><th>Price</th><th>Duration</th><th>Actions</th></tr></thead>
+    <tbody>${services.map(s=>`<tr>
+      <td><strong>${escHtml(s.name)}</strong></td>
+      <td><span style="font-family:'Fira Code',monospace;font-size:14px;font-weight:700;color:var(--primary)">${peso(s.price)}</span></td>
+      <td><span style="color:var(--text-muted);font-size:13px">${escHtml(s.duration||'—')}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn-secondary" style="padding:5px 12px;font-size:12px" onclick="openEditPriceModal('${branch.id}','${s.id}','${escHtml(s.name)}',${s.price},'${escHtml(s.duration||'')}')">Edit</button>
+        <button class="btn-danger" style="padding:5px 12px;font-size:12px" onclick="deleteService('${branch.id}','${s.id}','${escHtml(s.name)}')">Delete</button>
+      </td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── ADD SERVICE ──
+function openAddServiceModal(prefillBranch) {
+  if (prefillBranch) document.getElementById('new-svc-branch').value = prefillBranch;
+  document.getElementById('new-svc-name').value = '';
+  document.getElementById('new-svc-price').value = '';
+  document.getElementById('new-svc-duration').value = '';
+  document.getElementById('add-service-modal').style.display = 'flex';
+}
+function closeAddServiceModal() { document.getElementById('add-service-modal').style.display = 'none'; }
+
+async function addNewService() {
+  const branchSel = document.getElementById('new-svc-branch').value;
+  const name      = document.getElementById('new-svc-name').value.trim();
+  const price     = parseFloat(document.getElementById('new-svc-price').value);
+  const duration  = document.getElementById('new-svc-duration').value.trim();
+
+  if (!name)           { showToast('Service name is required','error'); return; }
+  if (isNaN(price)||price<0) { showToast('Please enter a valid price','error'); return; }
+
+  const svcData = { name, price, duration: duration||'—', order: Date.now() };
+  const targets = branchSel === 'all' ? DS_BRANCHES.map(b=>b.id) : [branchSel];
+
+  try {
+    for (const bId of targets) {
+      await branchCol(bId,'services').add(svcData);
+      // Log to price history
+      await db.collection('branches').doc(bId).collection('priceHistory').add({
+        serviceName: name, oldPrice: null, newPrice: price, changeType: 'created',
+        changedBy: currentUser?.email||'Admin',
+        changedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+    closeAddServiceModal();
+    showToast(`Service "${name}" added successfully!`, 'success');
+    loadPriceHistory();
+  } catch(e) { console.error(e); showToast('Error adding service','error'); }
+}
+
+// ── EDIT PRICE ──
+function openEditPriceModal(branchId, serviceId, name, price, duration) {
+  editServiceContext = { branchId, serviceId, name, oldPrice: price };
+  document.getElementById('edit-svc-info').innerHTML = `<strong>${name}</strong> — <span class="branch-pill ${branchId}" style="padding:2px 8px;font-size:10.5px">${DS_BRANCHES.find(b=>b.id===branchId)?.name||branchId}</span><br><span style="margin-top:4px;display:block">Current price: <strong>${peso(price)}</strong></span>`;
+  document.getElementById('edit-svc-price').value    = price;
+  document.getElementById('edit-svc-duration').value = duration||'';
+  document.getElementById('edit-price-modal').style.display = 'flex';
+}
+function closeEditPriceModal() { document.getElementById('edit-price-modal').style.display = 'none'; editServiceContext = null; }
+
+async function saveEditedPrice() {
+  if (!editServiceContext) return;
+  const { branchId, serviceId, name, oldPrice } = editServiceContext;
+  const newPrice  = parseFloat(document.getElementById('edit-svc-price').value);
+  const newDur    = document.getElementById('edit-svc-duration').value.trim();
+
+  if (isNaN(newPrice)||newPrice<0) { showToast('Invalid price','error'); return; }
+
+  try {
+    await branchCol(branchId,'services').doc(serviceId).update({ price: newPrice, duration: newDur||'—' });
+    if (newPrice !== oldPrice) {
+      await db.collection('branches').doc(branchId).collection('priceHistory').add({
+        serviceName: name, oldPrice, newPrice, changeType: 'updated',
+        changedBy: currentUser?.email||'Admin',
+        changedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+    closeEditPriceModal();
+    showToast(`Price updated to ${peso(newPrice)}`, 'success');
+    loadPriceHistory();
+  } catch(e) { console.error(e); showToast('Error updating price','error'); }
+}
+
+// ── DELETE SERVICE ──
+async function deleteService(branchId, serviceId, name) {
+  if (!confirm(`Delete service "${name}" from ${branchId}? It will be moved to Trash and can be restored later.`)) return;
+  const ok = await adminSoftDelete(branchId, 'services', serviceId, name);
+  if (!ok) return;
+  try {
+    await db.collection('branches').doc(branchId).collection('priceHistory').add({
+      serviceName: name, oldPrice: null, newPrice: null, changeType: 'deleted',
+      changedBy: currentUser?.email||'Admin',
+      changedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    showToast(`Service "${name}" moved to Trash`, 'info');
+    loadPriceHistory();
+  } catch(e) { console.error(e); showToast('Error deleting service','error'); }
+}
+
+// ── PRICE HISTORY ──
+async function loadPriceHistory() {
+  const bFilter = document.getElementById('history-branch-filter')?.value || '';
+  const tbody = document.getElementById('history-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = `<tr class="loading-row"><td colspan="7"><span class="spinner"></span> Loading history...</td></tr>`;
+
+  try {
+    let allHistory = [];
+    const targets = bFilter ? [bFilter] : DS_BRANCHES.map(b=>b.id);
+    for (const bId of targets) {
+      const snap = await db.collection('branches').doc(bId).collection('priceHistory')
+        .orderBy('changedAt','desc').limit(50).get();
+      snap.docs.forEach(d => allHistory.push({id:d.id,...d.data(),_branchId:bId}));
+    }
+    allHistory.sort((a,b)=>(b.changedAt?.toDate?.()?.getTime()||0)-(a.changedAt?.toDate?.()?.getTime()||0));
+    if (!allHistory.length) { tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state" style="padding:24px"><div class="empty-icon">📜</div><h3>No history yet</h3></div></td></tr>`; return; }
+
+    tbody.innerHTML = allHistory.map(h=>{
+      const b = DS_BRANCHES.find(x=>x.id===h._branchId)||{name:h._branchId,id:h._branchId};
+      let changeBadge = '';
+      if (h.changeType==='created')      changeBadge = '<span class="history-badge history-up">➕ Created</span>';
+      else if (h.changeType==='deleted') changeBadge = '<span class="history-badge history-down">🗑 Deleted</span>';
+      else if (h.newPrice > h.oldPrice)  changeBadge = `<span class="history-badge history-up">↑ +${peso(h.newPrice-h.oldPrice)}</span>`;
+      else if (h.newPrice < h.oldPrice)  changeBadge = `<span class="history-badge history-down">↓ -${peso(h.oldPrice-h.newPrice)}</span>`;
+      else changeBadge = '<span class="history-badge history-same">= Same</span>';
+      return `<tr>
+        <td><span class="branch-pill ${b.id}" style="padding:3px 9px;font-size:10.5px">${b.name}</span></td>
+        <td><strong>${escHtml(h.serviceName||'—')}</strong></td>
+        <td style="font-size:13px;color:var(--text-muted)">${h.oldPrice!=null?peso(h.oldPrice):'—'}</td>
+        <td style="font-size:13px;font-weight:700;color:var(--primary)">${h.newPrice!=null?peso(h.newPrice):'—'}</td>
+        <td>${changeBadge}</td>
+        <td style="font-size:12.5px;color:var(--text-muted)">${escHtml(h.changedBy||'—')}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${fmtDate(h.changedAt)}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) { console.error(e); tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--red)">Error loading history</td></tr>`; }
+}
+
+// ── REPORTS ──
+function loadReportData() {
+  let totalOrders=0,totalCollected=0,totalPending=0,totalCustomers=0;
+  allOrdersData.forEach(o=>{ if(o.isPaid) totalCollected+=o.amount||0; else totalPending+=o.amount||0; totalOrders++; });
+  DS_BRANCHES.forEach(b=>{ totalCustomers+=(branchData[b.id]?.customers||[]).length; });
+
+  document.getElementById('rpt-orders').textContent    = totalOrders;
+  document.getElementById('rpt-collected').textContent  = peso(totalCollected);
+  document.getElementById('rpt-pending').textContent    = peso(totalPending);
+  document.getElementById('rpt-customers').textContent  = totalCustomers;
+
+  // Branch table
+  const btbody = document.getElementById('report-branch-tbody');
+  btbody.innerHTML = DS_BRANCHES.map(b=>{
+    const d=branchData[b.id]||{};
+    const orders=d.orders||[];
+    return `<tr>
+      <td><span class="branch-pill ${b.id}" style="padding:3px 9px;font-size:10.5px">${b.name}</span></td>
+      <td>${orders.length}</td>
+      <td>${d.active||0}</td>
+      <td>${d.ready||0}</td>
+      <td>${d.done||0}</td>
+      <td style="color:#16A34A;font-weight:700">${peso(d.collected||0)}</td>
+      <td style="color:#D97706;font-weight:700">${peso(d.pending||0)}</td>
+    </tr>`;
+  }).join('');
+
+  // Orders table
+  const otbody = document.getElementById('report-orders-tbody');
+  const sorted = [...allOrdersData].sort((a,b)=>(b.createdAt?.toDate?.()?.getTime()||0)-(a.createdAt?.toDate?.()?.getTime()||0)).slice(0,50);
+  otbody.innerHTML = sorted.map(o=>{
+    const cust=(branchData[o._branch.id]?.customers||[]).find(c=>c.id===o.customerId);
+    const name=cust?.name||o.customerName||'—';
+    return `<tr>
+      <td><span class="branch-pill ${o._branch.id}" style="padding:2px 8px;font-size:10px">${o._branch.name}</span></td>
+      <td><span class="order-id">${escHtml(o.orderId||'—')}</span></td>
+      <td>${escHtml(name)}</td>
+      <td style="font-size:12px">${escHtml(o.service||'—')}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--primary);font-weight:700">${peso(o.amount)}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${fmtDate(o.createdAt)}</td>
+    </tr>`;
+  }).join('');
+
+  // Unpaid orders table (ledger-style, all branches)
+  const unpaid = allOrdersData.filter(o => !o.isPaid);
+  document.getElementById('rpt-unpaid-total').textContent = `${peso(totalPending)} · ${unpaid.length} order${unpaid.length!==1?'s':''}`;
+  const utbody = document.getElementById('report-unpaid-tbody');
+  const sortedUnpaid = [...unpaid].sort((a,b)=>(b.createdAt?.toDate?.()?.getTime()||0)-(a.createdAt?.toDate?.()?.getTime()||0));
+  if (!sortedUnpaid.length) {
+    utbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);font-size:12.5px">No unpaid orders</td></tr>';
+  } else {
+    utbody.innerHTML = sortedUnpaid.map(o=>{
+      const cust=(branchData[o._branch.id]?.customers||[]).find(c=>c.id===o.customerId);
+      const name=cust?.name||o.customerName||'—';
+      return `<tr>
+        <td><span class="branch-pill ${o._branch.id}" style="padding:2px 8px;font-size:10px">${o._branch.name}</span></td>
+        <td><span class="order-id">${escHtml(o.orderId||'—')}</span></td>
+        <td>${escHtml(name)}</td>
+        <td style="font-size:12px">${escHtml(o.service||'—')}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${fmtDate(o.createdAt)}</td>
+        <td style="text-align:right;color:#D97706;font-weight:700">${peso(o.amount)}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function printReport() {
+  document.getElementById('print-date-label').textContent = `Generated: ${new Date().toLocaleString('en-PH')}`;
+  loadReportData();
+  window.print();
+}
+
+// ── REFRESH ──
+async function refreshData() {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  await loadDashboard();
+  loadPriceHistory();
+  loadReportData();
+  btn.classList.remove('spinning');
+  showToast('Data refreshed!', 'success');
+}
+
+// ── TOAST ──
+function showToast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${{success:'✅',error:'❌',info:'ℹ️'}[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+</script>
+</body>
+</html>
